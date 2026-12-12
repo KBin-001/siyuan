@@ -257,7 +257,7 @@ const createSettingsWindows = ({ipcMain, screen, getTarget, getWindows, initiali
             action: "allow",
             overrideBrowserWindowOptions: {
                 show: false,
-                title: approved.data.title || "SiYuan",
+                title: approved.data.title || "Kaibin Notes",
                 frame: platform === "darwin",
                 titleBarStyle: "hidden",
                 trafficLightPosition: {x: 8, y: 8},

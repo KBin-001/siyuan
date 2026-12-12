@@ -1,4 +1,4 @@
-productName: "SiYuan"
+productName: "凯彬笔记"
 appId: "org.b3log.siyuan"
 publish: null
 asar: false
@@ -25,7 +25,7 @@ linux:
   executableName: "siyuan"
   desktop: {
     entry: {
-      Name: "SiYuan",
+      Name: "凯彬笔记",
       Comment: "From thought to insight, with agents",
       Type: "Application",
       Categories: "Utility;"

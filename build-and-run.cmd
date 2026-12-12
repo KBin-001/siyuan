@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title SiYuan v2 - Build and Run
+title Kaibin Notes v2 - Build and Run
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\build-and-run-windows.ps1" %*
 if errorlevel 1 (
     echo.

@@ -58,6 +58,7 @@ export const initDesktopHost = async () => {
     try {
         const connection = await ipcRenderer.invoke(Constants.SIYUAN_INIT, {
             languages: window.siyuan.languages["_trayMenu"],
+            lang: window.siyuan.config.lang,
             workspaceDir: getHostCapabilities().workspaces ? window.siyuan.config.system.workspaceDir : "",
             port: location.port,
             remote: getHostCapabilities().remoteKernel,

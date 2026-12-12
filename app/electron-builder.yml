@@ -1,4 +1,5 @@
-productName: "SiYuan"
+productName: "凯彬笔记"
+executableName: "SiYuan"
 appId: "org.b3log.siyuan"
 publish: null
 asar: false
@@ -39,7 +40,7 @@ nsis:
   deleteAppDataOnUninstall: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: "SiYuan"
+  shortcutName: "凯彬笔记"
   license: "../LICENSE"
   include: "nsis/installer.nsh"
   warningsAsErrors: false

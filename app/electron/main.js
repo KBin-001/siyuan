@@ -1017,6 +1017,9 @@ const loadAppMenuLanguages = (language) => {
     }
 };
 
+const getProductName = (language = getArg("--lang") || resolveAppLanguage(app.getPreferredSystemLanguages())) =>
+    loadAppMenuLanguages(language).siyuanNote || "Kaibin Notes";
+
 const applyMacAppMenu = (sync) => {
     if ("darwin" !== process.platform || !sync || typeof sync.lang !== "string" ||
         !sync.hotkey || typeof sync.hotkey !== "object") {
@@ -1026,9 +1029,9 @@ const applyMacAppMenu = (sync) => {
     /** @type {import("electron").MenuItemConstructorOptions[]} */
     const template = [{
         role: "appMenu",
-        label: app.name,
+        label: languages.siyuanNote || "Kaibin Notes",
         submenu: [
-            {role: "about", label: languages.appMenuAbout || "About SiYuan"},
+            {role: "about", label: languages.appMenuAbout || "About Kaibin Notes"},
             ...(sync.readonly ? [] : [{
                 label: languages.config || "Settings",
                 click: () => {
@@ -1046,11 +1049,11 @@ const applyMacAppMenu = (sync) => {
                 },
                 ...withHotkey(sync.hotkey.toggleWin),
             },
-            {role: "hide", label: languages.appMenuHide || "Hide SiYuan"},
+            {role: "hide", label: languages.appMenuHide || "Hide Kaibin Notes"},
             {role: "hideOthers", label: languages.appMenuHideOthers || "Hide Others"},
             {role: "unhide", label: languages.showAll || "Show All"},
             {type: "separator"},
-            {role: "quit", label: languages.appMenuQuit || "Quit SiYuan"},
+            {role: "quit", label: languages.appMenuQuit || "Quit Kaibin Notes"},
         ],
     }, {
         role: "editMenu",
@@ -1137,7 +1140,7 @@ const setStartupApplicationMenu = () => {
     const languages = loadAppMenuLanguages(language);
     Menu.setApplicationMenu(Menu.buildFromTemplate([{
         role: "appMenu",
-        label: "SiYuan",
+        label: languages.siyuanNote || "Kaibin Notes",
         submenu: [
             {role: "about", label: languages.appMenuAbout},
             {type: "separator"},
@@ -1274,7 +1277,7 @@ const loadAppleSiliconWarningLanguages = (requestedLanguage) => {
     }
     return {
         arm64TranslationTitle: "Install the Apple silicon version",
-        arm64TranslationMessage: "SiYuan is running the Intel version through Rosetta. This may significantly " +
+        arm64TranslationMessage: "Kaibin Notes is running the Intel version through Rosetta. This may significantly " +
             "reduce performance. Please use the Apple silicon version",
         downloadAppleSilicon: "Download the Apple silicon version",
     };
@@ -2086,6 +2089,7 @@ const showErrorWindow = (titleZh, titleEn, content, emoji = "⚠️", logPath = 
         query: {
             home: app.getPath("home"),
             v: appVer,
+            productName: getProductName(),
             title: `<h2>${titleZh}</h2><h2>${titleEn}</h2>`,
             emoji,
             content,
@@ -2178,7 +2182,7 @@ const initMainWindow = (kernel = kernelPort, remoteAuthenticated = true) => {
 
     // 创建主窗体
     const currentWindow = new BrowserWindow({
-        title: "SiYuan",
+        title: getProductName(),
         show: false,
         width: windowState.width,
         height: windowState.height,
@@ -2800,8 +2804,8 @@ const initKernel = (workspace, port, lang, safeMode, preparedBoot) => {
                     if (Date.now() - bootShowStart > bootTimeout) {
                         writeLog("boot progress timeout after " + bootTimeout + "ms, exiting boot");
                         showErrorWindow("启动超时", "Boot timeout",
-                            "<div>内核启动超时，请查看 <a href=\"#\" data-log-path>工作空间/temp/siyuan.log</a> 获取详细报错信息，或尝试重启思源。</div>" +
-                            "<div>Kernel boot timed out. Please check <a href=\"#\" data-log-path>workspace/temp/siyuan.log</a> for details, or try restarting SiYuan.</div>",
+                            "<div>内核启动超时，请查看 <a href=\"#\" data-log-path>工作空间/temp/siyuan.log</a> 获取详细报错信息，或尝试重启凯彬笔记。</div>" +
+                            "<div>Kernel boot timed out. Please check <a href=\"#\" data-log-path>workspace/temp/siyuan.log</a> for details, or try restarting Kaibin Notes.</div>",
                             "⚠️", workspaceLogPath);
                         requestKernelExit(currentKernelPort);
                         bootWindow.destroy();
@@ -3196,6 +3200,12 @@ app.whenReady().then(() => {
         });
         exitApp(workspace.port); // 退出崩溃的工作空间，下次启动时由用户选择启动方式。
     });
+
+    const setWorkspaceTrayToolTip = (tray, workspace, language) => {
+        const workspaceName = workspace.ownsKernel ? path.basename(workspace.workspaceDir) :
+            new URL(workspace.kernelTarget.origin).host;
+        tray.setToolTip(`${workspaceName} - ${getProductName(language)} v${appVer}`);
+    };
 
     const resetTrayMenu = (tray, lang, mainWindow) => {
         if (!mainWindow || mainWindow.isDestroyed()) {
@@ -3946,7 +3956,7 @@ app.whenReady().then(() => {
         const wndBounds = getWindowByContentId(event.sender.id).getBounds();
         const wndScreen = screen.getDisplayNearestPoint({x: wndBounds.x, y: wndBounds.y});
         const printWin = new BrowserWindow({
-            title: "SiYuan",
+            title: getProductName(),
             show: true,
             width: Math.floor(wndScreen.size.width * 0.8),
             height: Math.floor(wndScreen.size.height * 0.8),
@@ -4041,7 +4051,7 @@ app.whenReady().then(() => {
         const mainScreen = screen.getDisplayNearestPoint({x: mainBounds.x, y: mainBounds.y});
         const geometry = workspaceID ? normalizeWindowGeometry(data.windowGeometry, screen) : undefined;
         const win = new BrowserWindow({
-            title: "SiYuan",
+            title: getProductName(),
             // 先在隐藏状态完成定位和加载，等画面就绪或短暂延迟后再显示，
             // 避免窗口映射早于首帧提交时出现系统填充的近白色占位帧。
             show: false,
@@ -4169,6 +4179,7 @@ app.whenReady().then(() => {
         const exitWS = workspaces.find(item => {
             if (event.sender.id === item.webContentsId && item.initialized) {
                 if (item.tray && ("win32" === process.platform || "linux" === process.platform)) {
+                    setWorkspaceTrayToolTip(item.tray, item, data.lang);
                     // Tray menu text does not change with the appearance language https://github.com/siyuan-note/siyuan/issues/7935
                     resetTrayMenu(item.tray, data.languages, item.browserWindow);
                 }
@@ -4190,9 +4201,7 @@ app.whenReady().then(() => {
             if ("win32" === process.platform || "linux" === process.platform) {
                 // 系统托盘
                 tray = new Tray(path.join(appDir, "stage", "icon-large.png"));
-                const trayName = workspaceItem.ownsKernel ? path.basename(data.workspaceDir) :
-                    new URL(workspaceItem.kernelTarget.origin).host;
-                tray.setToolTip(`${trayName} - SiYuan v${appVer}`);
+                setWorkspaceTrayToolTip(tray, workspaceItem, data.lang);
                 const mainWindow = getWindowByContentId(event.sender.id);
                 if (!mainWindow || mainWindow.isDestroyed()) {
                     tray.destroy();

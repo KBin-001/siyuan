@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Error - SiYuan</title>
+    <title>Error - Kaibin Notes</title>
     <meta charset="UTF-8">
     <meta name="color-scheme" content="light dark">
     <style>
@@ -219,8 +219,10 @@
     });
 
     // LOGO和版本号
-    const version = 'SiYuan v' + params.get('v') || '';
-    document.querySelector('#icon').innerHTML = `<img src="${params.get('icon') || ''}" alt="SiYuan LOGO"> ${version}`;
+    const productName = params.get("productName") || "Kaibin Notes";
+    document.title = "Error - " + productName;
+    document.querySelector('#icon').innerHTML = `<img src="${params.get('icon') || ''}" alt="">`;
+    document.querySelector("#icon").append(` ${productName} v${params.get("v") || ""}`);
 
     // 标题
     document.getElementById('titleEmoji').textContent = params.get('emoji');
