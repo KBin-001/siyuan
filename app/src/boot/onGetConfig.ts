@@ -16,6 +16,7 @@ import {Constants} from "../constants";
 import {appearanceConfigApi} from "../config/tabs/appearanceRuntime";
 import {fetchPost, fetchSyncPost} from "../util/fetch";
 import {enqueueAppearanceUpdate, initAssets, setInlineStyle} from "../util/assets";
+import {initDaylightShell} from "../util/daylightGlass";
 import {renderSnippet} from "../config/util/snippets";
 import {openFile} from "../editor/util";
 import {exitSiYuan} from "../dialog/processSystem";
@@ -155,6 +156,7 @@ export const onGetConfig = async (isStart: boolean, app: App) => {
     });
     await Promise.all([layoutReady, windowReady, inlineStyleReady]);
     adjustLayout();
+    initDaylightShell();
 };
 
 export const initWindow = async (app: App) => {

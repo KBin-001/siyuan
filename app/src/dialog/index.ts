@@ -7,8 +7,12 @@ import {Protyle} from "../protyle";
 import {Constants} from "../constants";
 import {destroyDialogBlockPanels, getDialogBlockPanel} from "../block/panelOwnership";
 import {getAnchoredInputMask} from "./anchoredInput";
+/// #if !MOBILE
+import {attachDaylightGlass} from "../util/daylightGlass";
+/// #endif
 
 export class Dialog {
+    private releaseGlass?: () => void;
     private destroyCallback: (options?: IObject) => void;
     public element: HTMLElement;
     private id: string;
@@ -130,13 +134,17 @@ left:${left || "auto"};top:${top || "auto"}">
         }
         document.body.append(this.element);
         document.addEventListener("keydown", this.trapFocus, true);
-        (this.element.querySelector(".b3-dialog__container") as HTMLElement).focus({preventScroll: true});
+        const container = this.element.querySelector<HTMLElement>(".b3-dialog__container");
+        /// #if !MOBILE
+        this.releaseGlass = attachDaylightGlass(container);
+        /// #endif
+        container.focus({preventScroll: true});
         if (!options.disableAnimation) {
             setTimeout(() => {
                 this.element.classList.add("b3-dialog--open");
             }, Constants.TIMEOUT_OPENDIALOG);
         }
-        moveResize(this.element.querySelector(".b3-dialog__container"), options.resizeCallback);
+        moveResize(container, options.resizeCallback);
     }
 
     public resize() {
@@ -165,6 +173,7 @@ left:${left || "auto"};top:${top || "auto"}">
             }
             const activeElement = document.activeElement;
             const restoreFocus = activeElement === document.body || this.element.contains(activeElement);
+            this.releaseGlass?.();
             this.element.remove();
             try {
                 this.destroyCallback?.(options);

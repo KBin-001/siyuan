@@ -578,11 +578,16 @@ test("destroying a canceled loading panel preserves a menu owned by another pane
 
 test("the real Menu popup, fullscreen and removal notify hover cancellation for every menu instance", () => {
     const events: {element: TestElement, open: boolean}[] = [];
+    const glass = new Set<TestElement>();
     const module = loadModule("src/menus/Menu.ts", {
         window: {siyuan: {zIndex: 0, languages: {}}, addEventListener() {}},
         clearTimeout() {}, setTimeout() {},
     }, {
         "../util/functions": {isMobile: () => false},
+        "../util/daylightGlass": {attachDaylightGlass: (element: TestElement) => {
+            glass.add(element);
+            return () => glass.delete(element);
+        }},
         "./menuGroup": {updateMenuItemGroupClasses() {}},
         "../config/entryVisibility/runtime": {applyMenuEntryVisibility() {}},
         "../block/popoverLifecycle": {setPopoverMenuOpen: (element: TestElement, open: boolean) => events.push({element, open})},
@@ -599,9 +604,11 @@ test("the real Menu popup, fullscreen and removal notify hover cancellation for 
             stopTrackingTargetPosition() {}, hideFullscreenScrim() {}, finishSheetTouch() {}, removeScrollEvent() {},
         });
         menu[mode]({x: 1, y: 2});
+        assert.equal(glass.has(element), mode === "popup");
         assert.equal(events[events.length - 1].element, element);
         assert.equal(events[events.length - 1].open, true);
         menu.remove();
+        assert.equal(glass.size, 0);
         assert.equal(events[events.length - 1].open, false);
         assert.equal(element.classList.contains("fn__none"), true);
     }

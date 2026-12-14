@@ -15,6 +15,7 @@ import {forEachPluginSubscriber} from "../plugin/EventBusCore";
 import {activeBlur} from "../mobile/util/keyboardToolbar";
 import {setPopoverMenuOpen} from "../block/popoverLifecycle";
 /// #if !MOBILE
+import {attachDaylightGlass} from "../util/daylightGlass";
 import {applyMenuEntryVisibility} from "../config/entryVisibility/runtime";
 /// #endif
 
@@ -30,6 +31,7 @@ const applyMenuConfig = (menuElement: HTMLElement) => {
 };
 
 export class Menu {
+    private glassCleanup?: Map<HTMLElement, () => void>;
     public element: HTMLElement;
     public data: any;   // 用于记录当前菜单的数据
     public removeCB: () => void;
@@ -391,6 +393,18 @@ export class Menu {
         this.element.style.height = maxHeight + "px";
     }
 
+    private attachGlass(element: HTMLElement) {
+        /// #if !MOBILE
+        if (!this.glassCleanup?.has(element)) {
+            const release = attachDaylightGlass(element);
+            if (release) {
+                this.glassCleanup ??= new Map();
+                this.glassCleanup.set(element, release);
+            }
+        }
+        /// #endif
+    }
+
     public showSubMenu(subMenuElement: HTMLElement) {
         const itemsMenuElement = subMenuElement.lastElementChild as HTMLElement;
         if (itemsMenuElement) {
@@ -402,6 +416,7 @@ export class Menu {
             this.setSheetHeight();
             return;
         }
+        this.attachGlass(subMenuElement);
         const itemRect = subMenuElement.parentElement.getBoundingClientRect();
         const subMenuRect = subMenuElement.getBoundingClientRect();
         if (subMenuElement.dataset.anchor === "action" && !this.element.classList.contains("b3-menu--fullscreen")) {
@@ -519,6 +534,8 @@ export class Menu {
     }
 
     private removeImmediately() {
+        this.glassCleanup?.forEach(release => release());
+        this.glassCleanup?.clear();
         // 菜单动作和菜单替换只清理状态，避免跳转或弹窗后抢回编辑焦点。
         this.restoreKeyboard = undefined;
         this.preserveSheetKeyboard = false;
@@ -594,6 +611,7 @@ export class Menu {
         this.element.classList.remove("fn__none");
         this.position = options;
         this.setPopupPosition();
+        this.attachGlass(this.element);
         this.startTrackingTargetPosition();
     }
 
